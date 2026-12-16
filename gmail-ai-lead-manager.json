@@ -409,7 +409,7 @@
     },
     {
       "parameters": {
-        "sendTo": "sohailnaveed76@gmail.com",
+        "sendTo": "your-email@example.com",
         "subject": "=🔥 New Lead: {{ $('Gmail Trigger').item.json.Subject }}",
         "emailType": "text",
         "message": "=New lead received!  From: {{ $('Gmail Trigger').item.json.From }} Subject: {{ $('Gmail Trigger').item.json.Subject }} Message: {{ $('Gmail Trigger').item.json.snippet }}  AI reply draft is ready in Gmail Drafts.",

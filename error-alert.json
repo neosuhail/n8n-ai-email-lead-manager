@@ -14,7 +14,7 @@
     },
     {
       "parameters": {
-        "sendTo": "sohailnaveed76@gmail.com",
+        "sendTo": "your-email@example.com",
         "subject": "=⚠️ Workflow failed: {{ $json.workflow.name }}",
         "emailType": "text",
         "message": "=Workflow: {{ $json.workflow.name }} Failed node: {{ $json.execution.lastNodeExecuted }} Error: {{ $json.execution.error.message }} Time: {{ $now.format('yyyy-MM-dd HH:mm') }}",

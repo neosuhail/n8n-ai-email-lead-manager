@@ -1,0 +1,575 @@
+{
+  "name": "Gmail AI Lead Manager (Gemini + Sheets + Email Alerts)",
+  "nodes": [
+    {
+      "parameters": {
+        "pollTimes": {
+          "item": [
+            {
+              "mode": "everyMinute"
+            }
+          ]
+        },
+        "filters": {
+          "q": "-from:me"
+        }
+      },
+      "type": "n8n-nodes-base.gmailTrigger",
+      "typeVersion": 1.3,
+      "position": [
+        -800,
+        -96
+      ],
+      "id": "cb997515-c267-41a5-a397-0deeafc2b076",
+      "name": "Gmail Trigger",
+      "credentials": {
+        "gmailOAuth2": {
+          "id": "0j8JbZcOEVyvZLIp",
+          "name": "Gmail account"
+        }
+      }
+    },
+    {
+      "parameters": {
+        "inputText": "={{ $json.snippet }}",
+        "categories": {
+          "categories": [
+            {
+              "category": "Lead",
+              "description": "A potential client asking about services, prices, quotes or wanting to start a project."
+            },
+            {
+              "category": "Support",
+              "description": "An existing customer reporting a problem, asking for help, or following up on an order."
+            },
+            {
+              "category": "Billing",
+              "description": "Emails about invoices, payments, refunds, receipts or subscription charges."
+            }
+          ]
+        },
+        "options": {}
+      },
+      "type": "@n8n/n8n-nodes-langchain.textClassifier",
+      "typeVersion": 1.1,
+      "position": [
+        -592,
+        -112
+      ],
+      "id": "54ebaf7a-a01b-49b0-86cc-f21ab274dab1",
+      "name": "Text Classifier"
+    },
+    {
+      "parameters": {
+        "modelName": "models/gemini-3.5-flash",
+        "options": {
+          "temperature": 0
+        }
+      },
+      "type": "@n8n/n8n-nodes-langchain.lmChatGoogleGemini",
+      "typeVersion": 1.2,
+      "position": [
+        -528,
+        112
+      ],
+      "id": "588d9940-2f77-4e3c-8fd6-0953584c155b",
+      "name": "Google Gemini Chat Model",
+      "credentials": {
+        "googlePalmApi": {
+          "id": "UoynD4jKnF7h2OEa",
+          "name": "Google Gemini(PaLM) Api account 3"
+        }
+      }
+    },
+    {
+      "parameters": {
+        "operation": "addLabels",
+        "messageId": "={{ $('Gmail Trigger').item.json.id }}",
+        "labelIds": [
+          "Label_6879417212664800113"
+        ]
+      },
+      "type": "n8n-nodes-base.gmail",
+      "typeVersion": 2.2,
+      "position": [
+        -208,
+        -64
+      ],
+      "id": "2349d086-08d7-4670-9026-0f82a3bbd896",
+      "name": "Support",
+      "webhookId": "c7988100-ddce-46d1-a380-6e695a432516",
+      "credentials": {
+        "gmailOAuth2": {
+          "id": "0j8JbZcOEVyvZLIp",
+          "name": "Gmail account"
+        }
+      }
+    },
+    {
+      "parameters": {
+        "operation": "addLabels",
+        "messageId": "={{ $('Gmail Trigger').item.json.id }}",
+        "labelIds": [
+          "Label_2688958240572790782"
+        ]
+      },
+      "type": "n8n-nodes-base.gmail",
+      "typeVersion": 2.2,
+      "position": [
+        -288,
+        96
+      ],
+      "id": "1ed40274-9210-4299-9462-48b125b37d64",
+      "name": "Billing",
+      "webhookId": "8c5be6b8-20fc-4a97-9748-223cf5d9e91e",
+      "credentials": {
+        "gmailOAuth2": {
+          "id": "0j8JbZcOEVyvZLIp",
+          "name": "Gmail account"
+        }
+      }
+    },
+    {
+      "parameters": {
+        "operation": "addLabels",
+        "messageId": "={{ $('Gmail Trigger').item.json.id }}",
+        "labelIds": [
+          "Label_7341087646966313072"
+        ]
+      },
+      "type": "n8n-nodes-base.gmail",
+      "typeVersion": 2.2,
+      "position": [
+        -288,
+        -272
+      ],
+      "id": "c41d9464-3aed-478f-b29b-daeeede49b0f",
+      "name": "Lead",
+      "webhookId": "8b61be1e-5e6b-4647-8245-e933ac157447",
+      "credentials": {
+        "gmailOAuth2": {
+          "id": "0j8JbZcOEVyvZLIp",
+          "name": "Gmail account"
+        }
+      }
+    },
+    {
+      "parameters": {
+        "operation": "append",
+        "documentId": {
+          "__rl": true,
+          "value": "1BhTjPodeQHbYnCJflxDbNW8xMnqk3s9ee3fQRLH54Ok",
+          "mode": "list",
+          "cachedResultName": "Email Leads",
+          "cachedResultUrl": "https://docs.google.com/spreadsheets/d/1BhTjPodeQHbYnCJflxDbNW8xMnqk3s9ee3fQRLH54Ok/edit?usp=drivesdk"
+        },
+        "sheetName": {
+          "__rl": true,
+          "value": "gid=0",
+          "mode": "list",
+          "cachedResultName": "Sheet1",
+          "cachedResultUrl": "https://docs.google.com/spreadsheets/d/1BhTjPodeQHbYnCJflxDbNW8xMnqk3s9ee3fQRLH54Ok/edit#gid=0"
+        },
+        "columns": {
+          "mappingMode": "defineBelow",
+          "value": {
+            "Date": "={{ $now.format('yyyy-MM-dd HH:mm') }}",
+            "From ": "={{ $('Gmail Trigger').item.json.From }}",
+            "Subject": "={{ $('Gmail Trigger').item.json.Subject }}",
+            "Category": "Lead",
+            "Summary": "={{ $('Gmail Trigger').item.json.snippet.replaceAll('&quot;', '\"').replaceAll('&#39;', \"'\").replaceAll('&amp;', '&') }}"
+          },
+          "matchingColumns": [],
+          "schema": [
+            {
+              "id": "Date",
+              "displayName": "Date",
+              "required": false,
+              "defaultMatch": false,
+              "display": true,
+              "type": "string",
+              "canBeUsedToMatch": true,
+              "removed": false
+            },
+            {
+              "id": "From ",
+              "displayName": "From ",
+              "required": false,
+              "defaultMatch": false,
+              "display": true,
+              "type": "string",
+              "canBeUsedToMatch": true,
+              "removed": false
+            },
+            {
+              "id": "Subject",
+              "displayName": "Subject",
+              "required": false,
+              "defaultMatch": false,
+              "display": true,
+              "type": "string",
+              "canBeUsedToMatch": true,
+              "removed": false
+            },
+            {
+              "id": "Category",
+              "displayName": "Category",
+              "required": false,
+              "defaultMatch": false,
+              "display": true,
+              "type": "string",
+              "canBeUsedToMatch": true,
+              "removed": false
+            },
+            {
+              "id": "Summary",
+              "displayName": "Summary",
+              "required": false,
+              "defaultMatch": false,
+              "display": true,
+              "type": "string",
+              "canBeUsedToMatch": true,
+              "removed": false
+            }
+          ],
+          "attemptToConvertTypes": false,
+          "convertFieldsToString": false
+        },
+        "options": {}
+      },
+      "type": "n8n-nodes-base.googleSheets",
+      "typeVersion": 4.7,
+      "position": [
+        -96,
+        -272
+      ],
+      "id": "429b3249-eda7-43a2-a320-f06a1c5e7c2d",
+      "name": "Append row in sheet",
+      "credentials": {
+        "googleSheetsOAuth2Api": {
+          "id": "WUREBKbE6WJo7u0D",
+          "name": "Google Sheets account"
+        }
+      }
+    },
+    {
+      "parameters": {
+        "promptType": "define",
+        "text": "=You are a polite business assistant. Write a short, friendly reply to this potential client email. Thank them, say we received their request, and ask 2 short questions to understand their project better (budget and timeline). Sign off as \"Sohail\". Do not add a subject line.\n\nClient email:\n{{ $('Gmail Trigger').item.json.snippet }}",
+        "batching": {}
+      },
+      "type": "@n8n/n8n-nodes-langchain.chainLlm",
+      "typeVersion": 1.9,
+      "position": [
+        96,
+        -272
+      ],
+      "id": "953d868e-591f-49be-8c24-43189a721081",
+      "name": "Basic LLM Chain"
+    },
+    {
+      "parameters": {
+        "modelName": "models/gemini-3.5-flash-lite",
+        "options": {}
+      },
+      "type": "@n8n/n8n-nodes-langchain.lmChatGoogleGemini",
+      "typeVersion": 1.2,
+      "position": [
+        224,
+        -128
+      ],
+      "id": "4a45eb39-fac6-4c21-a5eb-4426b64c7853",
+      "name": "Google Gemini Chat Model1",
+      "credentials": {
+        "googlePalmApi": {
+          "id": "UoynD4jKnF7h2OEa",
+          "name": "Google Gemini(PaLM) Api account 3"
+        }
+      }
+    },
+    {
+      "parameters": {
+        "resource": "draft",
+        "subject": "=Re: {{ $('Gmail Trigger').item.json.Subject }}",
+        "message": "={{ $json.text }}",
+        "options": {
+          "threadId": "={{ $('Gmail Trigger').item.json.threadId }}",
+          "sendTo": "={{ $('Gmail Trigger').item.json.From }}"
+        }
+      },
+      "type": "n8n-nodes-base.gmail",
+      "typeVersion": 2.2,
+      "position": [
+        400,
+        -272
+      ],
+      "id": "10c68d01-2ccf-4cdb-9ce2-af8cca73328f",
+      "name": "Create a draft",
+      "webhookId": "8559d94f-e3a3-4bac-ac4e-f32849ce1eae",
+      "credentials": {
+        "gmailOAuth2": {
+          "id": "0j8JbZcOEVyvZLIp",
+          "name": "Gmail account"
+        }
+      }
+    },
+    {
+      "parameters": {
+        "operation": "append",
+        "documentId": {
+          "__rl": true,
+          "value": "1BhTjPodeQHbYnCJflxDbNW8xMnqk3s9ee3fQRLH54Ok",
+          "mode": "list",
+          "cachedResultName": "Email Leads",
+          "cachedResultUrl": "https://docs.google.com/spreadsheets/d/1BhTjPodeQHbYnCJflxDbNW8xMnqk3s9ee3fQRLH54Ok/edit?usp=drivesdk"
+        },
+        "sheetName": {
+          "__rl": true,
+          "value": 1241761717,
+          "mode": "list",
+          "cachedResultName": "Support",
+          "cachedResultUrl": "https://docs.google.com/spreadsheets/d/1BhTjPodeQHbYnCJflxDbNW8xMnqk3s9ee3fQRLH54Ok/edit#gid=1241761717"
+        },
+        "columns": {
+          "mappingMode": "defineBelow",
+          "value": {
+            "Date": "={{ $now.format('yyyy-MM-dd HH:mm') }}",
+            "From": "={{ $('Gmail Trigger').item.json.From }}",
+            "Subject": "={{ $('Gmail Trigger').item.json.Subject }} ",
+            "Category": "Support",
+            "Summary": "={{ $('Gmail Trigger').item.json.snippet.replaceAll('&quot;', '\"').replaceAll('&#39;', \"'\").replaceAll('&amp;', '&') }}"
+          },
+          "matchingColumns": [],
+          "schema": [
+            {
+              "id": "Date",
+              "displayName": "Date",
+              "required": false,
+              "defaultMatch": false,
+              "display": true,
+              "type": "string",
+              "canBeUsedToMatch": true
+            },
+            {
+              "id": "From",
+              "displayName": "From",
+              "required": false,
+              "defaultMatch": false,
+              "display": true,
+              "type": "string",
+              "canBeUsedToMatch": true
+            },
+            {
+              "id": "Subject",
+              "displayName": "Subject",
+              "required": false,
+              "defaultMatch": false,
+              "display": true,
+              "type": "string",
+              "canBeUsedToMatch": true
+            },
+            {
+              "id": "Category",
+              "displayName": "Category",
+              "required": false,
+              "defaultMatch": false,
+              "display": true,
+              "type": "string",
+              "canBeUsedToMatch": true
+            },
+            {
+              "id": "Summary",
+              "displayName": "Summary",
+              "required": false,
+              "defaultMatch": false,
+              "display": true,
+              "type": "string",
+              "canBeUsedToMatch": true
+            }
+          ],
+          "attemptToConvertTypes": false,
+          "convertFieldsToString": false
+        },
+        "options": {}
+      },
+      "type": "n8n-nodes-base.googleSheets",
+      "typeVersion": 4.7,
+      "position": [
+        -16,
+        -64
+      ],
+      "id": "4aca0cb4-3fef-4e65-b636-0acb7b8e9986",
+      "name": "Append row in sheet1",
+      "credentials": {
+        "googleSheetsOAuth2Api": {
+          "id": "WUREBKbE6WJo7u0D",
+          "name": "Google Sheets account"
+        }
+      }
+    },
+    {
+      "parameters": {
+        "sendTo": "sohailnaveed76@gmail.com",
+        "subject": "=🔥 New Lead: {{ $('Gmail Trigger').item.json.Subject }}",
+        "emailType": "text",
+        "message": "=New lead received!  From: {{ $('Gmail Trigger').item.json.From }} Subject: {{ $('Gmail Trigger').item.json.Subject }} Message: {{ $('Gmail Trigger').item.json.snippet }}  AI reply draft is ready in Gmail Drafts.",
+        "options": {
+          "appendAttribution": false
+        }
+      },
+      "type": "n8n-nodes-base.gmail",
+      "typeVersion": 2.2,
+      "position": [
+        576,
+        -272
+      ],
+      "id": "e9b9f577-cbbc-4300-b2c0-1407dbd254e4",
+      "name": "Lead Alert",
+      "webhookId": "8795d8d5-7a47-4e9f-b6cd-fb36aab625de",
+      "credentials": {
+        "gmailOAuth2": {
+          "id": "0j8JbZcOEVyvZLIp",
+          "name": "Gmail account"
+        }
+      }
+    }
+  ],
+  "pinData": {},
+  "connections": {
+    "Gmail Trigger": {
+      "main": [
+        [
+          {
+            "node": "Text Classifier",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Google Gemini Chat Model": {
+      "ai_languageModel": [
+        [
+          {
+            "node": "Text Classifier",
+            "type": "ai_languageModel",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Text Classifier": {
+      "main": [
+        [
+          {
+            "node": "Lead",
+            "type": "main",
+            "index": 0
+          }
+        ],
+        [
+          {
+            "node": "Support",
+            "type": "main",
+            "index": 0
+          }
+        ],
+        [
+          {
+            "node": "Billing",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Lead": {
+      "main": [
+        [
+          {
+            "node": "Append row in sheet",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Append row in sheet": {
+      "main": [
+        [
+          {
+            "node": "Basic LLM Chain",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Google Gemini Chat Model1": {
+      "ai_languageModel": [
+        [
+          {
+            "node": "Basic LLM Chain",
+            "type": "ai_languageModel",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Basic LLM Chain": {
+      "main": [
+        [
+          {
+            "node": "Create a draft",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Create a draft": {
+      "main": [
+        [
+          {
+            "node": "Lead Alert",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Support": {
+      "main": [
+        [
+          {
+            "node": "Append row in sheet1",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Billing": {
+      "main": [
+        []
+      ]
+    }
+  },
+  "active": true,
+  "settings": {
+    "executionOrder": "v1",
+    "binaryMode": "separate",
+    "timeSavedMode": "fixed",
+    "errorWorkflow": "mNKlYlK5ooNx6ISd",
+    "callerPolicy": "workflowsFromSameOwner",
+    "availableInMCP": false
+  },
+  "versionId": "6f5e3975-fabb-4464-994e-f2eb9559235c",
+  "meta": {
+    "templateCredsSetupCompleted": true,
+    "instanceId": "04bf46c115e7343df84ecda03430f3a7e00e34f64247d0bd4396bd077ec330ff"
+  },
+  "nodeGroups": [],
+  "id": "xXplIXuisgJn52i3",
+  "tags": []
+}

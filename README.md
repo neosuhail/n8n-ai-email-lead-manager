@@ -4,7 +4,7 @@ An AI-powered email automation built with **n8n** that reads every incoming emai
 
 > **Human-in-the-loop:** the AI drafts every reply — you just review and hit **Send**. No embarrassing auto-replies.
 
-![Workflow](screenshots/workflow.png)
+![Workflow](Screenshots/workflow.png)
 
 🎥 **Demo video:** [Watch on Loom](ADD-YOUR-LOOM-LINK-HERE)
 
@@ -84,7 +84,7 @@ This workflow turns a messy inbox into an organized system — automatically:
 
 | Google Sheet (Leads) | AI Reply Draft | Lead Alert |
 |---|---|---|
-| ![Sheet](screenshots/sheet.png) | ![Draft](screenshots/draft.png) | ![Alert](screenshots/alert.png) |
+| ![Sheet](Screenshots/sheet.png) | ![Draft](Screenshots/draft.png) | ![Alert](Screenshots/alert.png) |
 
 ---
 

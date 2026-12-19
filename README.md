@@ -103,5 +103,5 @@ This workflow turns a messy inbox into an organized system — automatically:
 n8n · Python · Machine Learning · FastAPI · React
 
 🔗 [GitHub](https://github.com/neosuhail) · [Contra](https://contra.com/sohail_naveed_djyzlnr4) · [LinkedIn](https://www.linkedin.com/in/sohail-naveed-19b7b225)
-
+or email me at sohailnaveed76@gmail.com
 💼 *Need this automation for your business? Feel free to reach out.*
